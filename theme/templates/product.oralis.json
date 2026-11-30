@@ -127,7 +127,7 @@
         "pack_size_label": "Net Quantity",
         "mrp_label": "MRP",
         "image_chips": false,
-        "hero_media": "image",
+        "hero_media": "gallery",
         "badge_pill": true,
         "hero_tone": "green",
         "hero_art": "pd-oralis",

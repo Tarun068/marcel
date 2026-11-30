@@ -179,7 +179,8 @@ mt-variant-select { display: grid; }
   .mt-garrow--prev { left: 10px; }
   .mt-garrow--next { right: 10px; }
   .mt-garrow .mt-i { width: 18px; height: 18px; }
-  .mt-gcount { right: 10px; bottom: 10px; font-size: 12.5px; }
+  .mt-gcount { bottom: 10px; font-size: 12.5px; }
+  .mt .mt-gzoom { right: 10px; bottom: 10px; width: 38px; height: 38px; }
 }
 @media (max-width: 480px) {
   .mt-buy-box { padding: 16px; }
@@ -225,7 +226,9 @@ mt-variant-select { display: grid; }
 
 /* Pictures: the gallery on a white stage with chips and thumbnails, or one picture (cut-out, white card or photo). */
 .mt-pdp--hero .mt-gmain { max-height: none; border-radius: 28px; background: #fff; box-shadow: 0 40px 70px -40px rgba(0, 0, 0, .6), 0 0 0 10px rgba(255, 255, 255, .06); }
-.mt-pdp--hero .mt-garrow, .mt-pdp--hero .mt-gcount { display: none; }
+/* Arrows and the picture count show on the hero too since the pictures became a carousel (client, 2026-11-30);
+   the pack size chip moves to the top right so the next arrow has the middle of the right edge. */
+.mt-pdp--hero .mt-gchip--r { top: 16px; }
 .mt-gchips { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .mt-gchip { position: absolute; z-index: 3; padding: 7px 14px; border-radius: 99px; background: #fff; box-shadow: 0 10px 24px -12px rgba(8, 22, 58, .45), inset 0 0 0 1px rgba(31, 62, 136, .12); color: var(--mt-blue); font-size: 13px; font-weight: 800; line-height: 1.3; white-space: nowrap; pointer-events: none; }
 .mt-gchip--tl { top: 16px; left: 16px; }
@@ -298,6 +301,7 @@ mt-variant-select { display: grid; }
   .mt-gchip { padding: 6px 11px; font-size: 12px; }
   .mt-gchip--tl { top: 12px; left: 12px; }
   .mt-gchip--r { right: 12px; }
+  .mt-pdp--hero .mt-gchip--r { top: 12px; }
   .mt-gchip--bl { bottom: 12px; left: 12px; }
 }
 
@@ -305,3 +309,65 @@ mt-variant-select { display: grid; }
    headings for inner pages. Section headings take the brand blue. */
 #MainContent:has(.mt-pdp-sec--hero) .mt :is(.mt-h1, .mt-h2, .mt-pdp-title) { font-family: var(--mt-font); font-weight: 800; letter-spacing: -.02em; }
 #MainContent:has(.mt-pdp-sec--hero) .mt:not(.mt-bg-navy) .mt-sec-head .mt-h2, #MainContent:has(.mt-pdp-sec--hero) .mt-faq-head .mt-h2 { color: var(--mt-blue); }
+
+/* ---------- Picture zoom (client, 2026-11-30) ---------- */
+/* The count sits in the middle at the bottom; the magnifier button takes the bottom right corner. */
+.mt-gcount { right: auto; left: 50%; transform: translateX(-50%); }
+.mt .mt-gzoom { position: absolute; right: 14px; bottom: 14px; z-index: 4; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 99px; background: rgba(255, 255, 255, .94); color: var(--mt-ink); box-shadow: 0 6px 18px -8px rgba(12, 42, 61, .38), inset 0 0 0 1px var(--mt-line); transition: background .2s, color .2s; }
+.mt .mt-gzoom[hidden] { display: none; }
+.mt-gzoom .mt-i { width: 20px; height: 20px; stroke-width: 2.2; }
+@media (hover: hover) {
+  .mt .mt-gzoom:hover { background: var(--mt-ink); color: var(--mt-on-dark); }
+}
+.mt .mt-gzoom:focus-visible { outline: 3px solid var(--mt-aqua); outline-offset: 2px; }
+.mt-gslide.mt-zoom-open-on-click { cursor: zoom-in; }
+/* Magnifier on computers: the picture grows under the mouse; chips and the count step aside meanwhile. */
+.mt-gslide.mt-zoomable { overflow: hidden; }
+.mt-gslide.mt-zoomable img { transition: transform .2s ease-out; transform-origin: var(--zx, 50%) var(--zy, 50%); }
+.mt-gslide.mt-zoomable.is-zoomed img { transform: scale(2.2); }
+.mt-gmain .mt-gchips, .mt-gmain .mt-gcount { transition: opacity .2s; }
+.mt-gmain.is-zooming .mt-gchips, .mt-gmain.is-zooming .mt-gcount { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .mt-gslide.mt-zoomable img { transition: none; }
+}
+
+/* Full-screen viewer (MtZoomView in mt-product.js): a native dialog on top of the page. */
+html.mt-zoom-lock { overflow: hidden; }
+.mt-zoom { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #061727; color: #FFFFFF; font-family: var(--mt-font, inherit); overflow: hidden; }
+.mt-zoom[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.mt-zoom::backdrop { background: rgba(6, 23, 39, .7); }
+.mt-zoom button { margin: 0; padding: 0; border: 0; font: inherit; cursor: pointer; }
+.mt-zoom .mt-i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mt-zoom-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.mt-zoom-count { padding: 6px 13px; border-radius: 99px; background: rgba(255, 255, 255, .12); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mt-zoom-count[hidden] { display: block; visibility: hidden; }
+.mt-zoom-close { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; border-radius: 50%; background: #FFFFFF; color: #0B2A45; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .6); }
+.mt-zoom-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0 72px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.mt-zoom-img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 14px; background: #FFFFFF; transform-origin: center; transition: transform .22s ease, opacity .2s; cursor: zoom-in; -webkit-user-drag: none; will-change: transform; }
+.mt-zoom-stage.is-zoomed .mt-zoom-img { cursor: zoom-out; border-radius: 0; }
+.mt-zoom-stage.is-panning .mt-zoom-img, .mt-zoom-stage.is-instant .mt-zoom-img { transition: none; }
+.mt-zoom-stage.is-loading .mt-zoom-img { opacity: .35; }
+.mt-zoom-nav { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; margin-top: -24px; border-radius: 50%; background: rgba(255, 255, 255, .95); color: #0B2A45; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .6); transition: opacity .2s; }
+.mt-zoom-prev { left: 14px; }
+.mt-zoom-next { right: 14px; }
+.mt-zoom-nav:disabled { opacity: 0; pointer-events: none; }
+.mt-zoom-stage.is-zoomed .mt-zoom-nav { opacity: 0; pointer-events: none; }
+.mt-zoom :is(.mt-zoom-close, .mt-zoom-nav, .mt-zoom-thumb):focus-visible { outline: 3px solid #33C3CF; outline-offset: 2px; }
+.mt-zoom-foot { display: grid; justify-items: center; gap: 10px; min-width: 0; padding: 10px 16px 18px; }
+.mt-zoom-hint { margin: 0; font-size: 13px; color: rgba(255, 255, 255, .72); }
+.mt-zoom-thumbs { display: flex; gap: 8px; max-width: 100%; padding: 3px; overflow-x: auto; scrollbar-width: none; }
+.mt-zoom-thumbs::-webkit-scrollbar { display: none; }
+.mt-zoom-thumb { flex: none; width: 58px; height: 58px; border-radius: 10px; background: #FFFFFF; overflow: hidden; opacity: .62; box-shadow: 0 0 0 1px rgba(255, 255, 255, .2); transition: opacity .15s, box-shadow .15s; }
+.mt-zoom-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.mt-zoom-thumb[aria-current="true"] { opacity: 1; box-shadow: 0 0 0 2.5px #33C3CF; }
+@media (hover: hover) {
+  .mt-zoom-thumb:hover { opacity: 1; }
+}
+@media (max-width: 749px) {
+  .mt-zoom-stage { padding: 0 8px; }
+  .mt-zoom-nav { display: none; }
+  .mt-zoom-thumb { width: 50px; height: 50px; }
+}
+
+/* Size pictures (client, 2026-11-30): pictures, thumbnails and controls of the other sizes stay out of the way. */
+.mt-gslide[hidden], .mt .mt-gthumb[hidden], .mt .mt-garrow[hidden], .mt-gcount[hidden], .mt-gthumbs-row[hidden] { display: none !important; }

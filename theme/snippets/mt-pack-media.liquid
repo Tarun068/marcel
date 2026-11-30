@@ -9,10 +9,17 @@
   - fit: {String} 'cover' | 'contain'
   - kit: {Array} kit item products, drawn together when there is no image or art (optional)
   - loading: {String} 'lazy' (default) | 'eager' for a picture that shows straight away (optional)
+  - large: {Boolean} sizes up to 1800 px wide, for the product page's main picture and its hover zoom (optional)
 {%- endcomment -%}
 {%- assign img_loading = loading | default: 'lazy' -%}
 <span class="mt-pack{% if fit == 'contain' %} mt-pack--contain{% endif %}">
-  {%- if image != blank -%}
+  {%- if image != blank and large -%}
+    {{
+      image
+      | image_url: width: 1800
+      | image_tag: loading: img_loading, alt: alt, sizes: sizes, widths: '450, 600, 900, 1200, 1500, 1800'
+    }}
+  {%- elsif image != blank -%}
     {{
       image
       | image_url: width: 900

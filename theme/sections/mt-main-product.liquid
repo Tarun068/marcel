@@ -100,14 +100,87 @@
     <div class="mt-pdp{% if hero %} mt-pdp--hero{% endif %}" style="--pc: {{ color }};">
       {%- liquid
         # Slides: every product picture (or the pack art), then the How to use and Ingredients slides.
-        assign slide_total = product.media.size | at_least: 1
+        # Size pictures (client, 2026-11-30): on a product with sizes, each size's own photo (set on the size in the
+        # admin) starts that size's group of pictures, which runs up to the next size's photo; pictures before the
+        # first size photo belong to every size. Only the chosen size's group shows; mt-product.js (filterVariant)
+        # swaps the group when another size is chosen. Needs at least two sizes with different photos.
+        assign vm_on = false
+        assign vm_pairs = ''
+        if section.settings.variant_media_filter and product.variants.size > 1 and variant.featured_media
+          assign vm_pos = ''
+          assign vm_seen = '|'
+          assign vm_groups = 0
+          for v in product.variants
+            if v.featured_media
+              for media in product.media
+                if media.id == v.featured_media.id
+                  assign vm_pos = vm_pos | append: v.id | append: ':' | append: forloop.index0 | append: ','
+                  assign vm_key = '|' | append: forloop.index0 | append: '|'
+                  unless vm_seen contains vm_key
+                    assign vm_seen = vm_seen | append: forloop.index0 | append: '|'
+                    assign vm_groups = vm_groups | plus: 1
+                  endunless
+                  break
+                endif
+              endfor
+            endif
+          endfor
+          if vm_groups > 1
+            assign vm_on = true
+            assign vm_pairs = vm_pos | split: ','
+          endif
+        endif
+        assign vm_lists = ''
+        assign vm_vis = ''
+        assign vm_count = product.media.size
+        if vm_on
+          assign vm_count = 0
+          assign cur_id = variant.id | append: ''
+          for media in product.media
+            assign mi = forloop.index0
+            assign best = -1
+            assign members = ''
+            for pair in vm_pairs
+              assign pp = pair | split: ':'
+              assign pv = pp[1] | plus: 0
+              if pv <= mi
+                if pv > best
+                  assign best = pv
+                  assign members = pp[0]
+                elsif pv == best
+                  assign members = members | append: ',' | append: pp[0]
+                endif
+              endif
+            endfor
+            assign in_group = true
+            if best < 0
+              assign members = 'all'
+            else
+              assign member_ids = members | split: ','
+              unless member_ids contains cur_id
+                assign in_group = false
+              endunless
+            endif
+            assign vm_lists = vm_lists | append: members | append: ';'
+            if in_group
+              assign vm_vis = vm_vis | append: '1;'
+              assign vm_count = vm_count | plus: 1
+            else
+              assign vm_vis = vm_vis | append: '0;'
+            endif
+          endfor
+        endif
+        assign vm_lists_arr = vm_lists | split: ';'
+        assign vm_vis_arr = vm_vis | split: ';'
+
+        assign slide_total = vm_count | at_least: 1
         if has_how
           assign slide_total = slide_total | plus: 1
         endif
         if has_ing
           assign slide_total = slide_total | plus: 1
         endif
-        assign slide_n = product.media.size | at_least: 1
+        assign slide_n = vm_count | at_least: 1
 
         # Open on the chosen size's picture, e.g. when the link names a variant.
         assign start_slide = ''
@@ -138,7 +211,21 @@
           {%- if section.settings.image_chips and badge != blank -%}<span class="mt-gchip mt-gchip--tl">{{ badge | escape }}</span>{%- endif -%}
         </figure>
       {%- else -%}
-      <mt-gallery class="mt-gallery"{% if start_slide != blank and start_slide != 'm0' %} data-start="{{ start_slide }}"{% endif %}>
+      {%- liquid
+        # Picture zoom (client, 2026-11-30): the picture under the mouse magnifies on computers, and a click or tap
+        # opens every product picture full screen, where it zooms in and pans. mt-product.js reads these attributes.
+        assign zoom_on = false
+        if section.settings.zoom_hover or section.settings.zoom_lightbox
+          assign zoom_on = true
+        endif
+      -%}
+      {%- capture zoom_labels -%}{"close":{{ section.settings.zoom_close_label | json }},"prev":{{ section.settings.prev_label | json }},"next":{{ section.settings.next_label | json }},"title":{{ product.title | json }},"hint":{{ section.settings.zoom_hint | json }}}{%- endcapture -%}
+      <mt-gallery
+        class="mt-gallery"
+        {% if start_slide != blank and start_slide != 'm0' %}data-start="{{ start_slide }}"{% endif %}
+        {% if section.settings.zoom_hover %}data-zoom-hover{% endif %}
+        {% if section.settings.zoom_lightbox %}data-zoom-view data-zoom-labels="{{ zoom_labels | escape }}"{% endif %}
+      >
         <div class="mt-gmain">
           {%- if role != blank and hero == false -%}
             <span class="mt-role{% unless is_kit or mf.step.value != blank %} mt-role--plain{% endunless %}">
@@ -147,16 +234,34 @@
             </span>
           {%- endif -%}
           <div class="mt-gtrack" tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ section.settings.gallery_label | escape }}">
+          {%- assign vis_n = 0 -%}
           {%- for media in product.media -%}
             {%- liquid
               assign media_alt = media.alt | default: product.title
+              assign s_vis = true
+              if vm_on and vm_vis_arr[forloop.index0] == '0'
+                assign s_vis = false
+              endif
               assign media_loading = 'lazy'
-              if forloop.first
-                assign media_loading = 'eager'
+              if s_vis
+                assign vis_n = vis_n | plus: 1
+                if vis_n == 1
+                  assign media_loading = 'eager'
+                endif
               endif
             -%}
-            <div class="mt-gslide" data-slide="m{{ forloop.index0 }}" data-media-id="{{ media.id }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ slide_total }}">
-              {%- render 'mt-pack-media', image: media.preview_image, alt: media_alt, sizes: '(min-width: 1440px) 690px, (min-width: 901px) 48vw, 100vw', fit: section.settings.image_fit, loading: media_loading -%}
+            <div
+              class="mt-gslide"
+              data-slide="m{{ forloop.index0 }}"
+              data-media-id="{{ media.id }}"
+              {% if vm_on %}data-variants="{{ vm_lists_arr[forloop.index0] }}"{% endif %}
+              {% unless s_vis %}hidden{% endunless %}
+              {% if zoom_on and media.media_type == 'image' %}data-zoom="{{ media.preview_image | image_url: width: 2400 }}" data-zoom-w="{{ media.preview_image.width }}" data-zoom-h="{{ media.preview_image.height }}" data-zoom-alt="{{ media_alt | escape }}"{% endif %}
+              role="group"
+              aria-roledescription="slide"
+              aria-label="{{ vis_n }} / {{ slide_total }}"
+            >
+              {%- render 'mt-pack-media', image: media.preview_image, alt: media_alt, sizes: '(min-width: 1440px) 690px, (min-width: 901px) 48vw, 100vw', fit: section.settings.image_fit, loading: media_loading, large: true -%}
             </div>
           {%- else -%}
             <div class="mt-gslide" data-slide="m0" role="group" aria-roledescription="slide" aria-label="1 / {{ slide_total }}">
@@ -239,6 +344,11 @@
             </button>
             <span class="mt-gcount" aria-hidden="true"><b>1</b> / {{ slide_total }}</span>
           {%- endif -%}
+          {%- if section.settings.zoom_lightbox and product.media.size > 0 -%}
+            <button type="button" class="mt-gzoom" data-mt-zoom aria-haspopup="dialog" aria-label="{{ section.settings.zoom_label | escape }}">
+              {%- render 'mt-icon', icon: 'zoom-in' -%}
+            </button>
+          {%- endif -%}
         </div>
 
         {%- if slide_total > 1 -%}
@@ -248,8 +358,20 @@
           {%- render 'mt-icon', icon: 'chevron-left' -%}
         </button>
         <div class="mt-gthumbs" role="group" aria-label="{{ section.settings.thumbs_label | escape }}">
+          {%- assign th_first = true -%}
           {%- for media in product.media -%}
-            <button type="button" class="mt-gthumb" data-mt-slide="m{{ forloop.index0 }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ media.alt | default: product.title | escape }}">
+            {%- liquid
+              assign t_vis = true
+              if vm_on and vm_vis_arr[forloop.index0] == '0'
+                assign t_vis = false
+              endif
+              assign t_cur = false
+              if t_vis and th_first
+                assign t_cur = true
+                assign th_first = false
+              endif
+            -%}
+            <button type="button" class="mt-gthumb" data-mt-slide="m{{ forloop.index0 }}"{% unless t_vis %} hidden{% endunless %} aria-current="{{ t_cur }}" aria-label="{{ media.alt | default: product.title | escape }}">
               {%- render 'mt-pack-media', image: media.preview_image, alt: '', sizes: '120px', fit: section.settings.image_fit -%}
             </button>
           {%- else -%}
@@ -1008,6 +1130,49 @@
       "id": "thumbs_next_label",
       "label": "Thumbnails forward button (for screen readers)",
       "default": "More pictures"
+    },
+    {
+      "type": "checkbox",
+      "id": "variant_media_filter",
+      "label": "Show only the chosen size's pictures",
+      "info": "For products with sizes. Each size's own photo (set on the size in the admin) starts its group of pictures, up to the next size's photo. Pictures placed before the first size photo show for every size.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Picture zoom"
+    },
+    {
+      "type": "checkbox",
+      "id": "zoom_hover",
+      "label": "Magnify the picture under the mouse",
+      "info": "On computers with a mouse.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "zoom_lightbox",
+      "label": "Open the pictures full screen to zoom",
+      "info": "A click or tap opens every picture large. Tap or click again to zoom in, drag to move around, pinch on phones.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "zoom_label",
+      "label": "Zoom button (for screen readers)",
+      "default": "View larger picture"
+    },
+    {
+      "type": "text",
+      "id": "zoom_close_label",
+      "label": "Close button (for screen readers)",
+      "default": "Close"
+    },
+    {
+      "type": "text",
+      "id": "zoom_hint",
+      "label": "Hint in the full-screen view",
+      "default": "Tap or click the picture to zoom"
     },
     {
       "type": "header",

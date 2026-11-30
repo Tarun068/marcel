@@ -72,7 +72,7 @@
         "mrp_label": "MRP",
         "image_chips": false,
         "hero_tone": "blue",
-        "hero_media": "image",
+        "hero_media": "gallery",
         "hero_art": "pd-moflex",
         "hero_frame": "card",
         "badge_pill": false,

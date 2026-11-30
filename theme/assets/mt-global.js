@@ -84,6 +84,10 @@
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
+        // A tall block (the 32-doctor specialist list, a long FAQ) can never show 12% of itself at once on a phone,
+        // so it also counts as in view once a strip of it 12% of the screen high is showing (client report
+        // 2026-11-30: the specialist list stayed invisible until a search made it shorter).
+        if (entry.intersectionRatio < 0.12 && entry.intersectionRect.height < window.innerHeight * 0.12) return;
         const el = entry.target;
         observer.unobserve(el);
         el.classList.add('is-in');
@@ -95,7 +99,7 @@
         setTimeout(done, 1300 + (Number(el.style.getPropertyValue('--rv-i')) || 0) * 90);
       });
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
+    { rootMargin: '0px 0px -8% 0px', threshold: [0, 0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12] }
   );
 
   function mark(el, index, isItem) {
