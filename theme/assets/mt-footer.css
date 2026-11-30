@@ -78,6 +78,11 @@
 .mt-foot-brands .mt-foot-company-logo { margin-left: 23px; }
 .mt-foot-brands .mt-foot-company-logo::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: -23px; border-left: 1px solid rgba(255, 255, 255, .22); }
 .mt-foot-company-img { display: block; height: 42px; width: auto; }
+/* Combined JanSuta | MARCEL logo (client, 2026-11-28): the client's transparent colour logo, on a white card by
+   default because its navy lettering would vanish on the navy footer (setting "Show the combined logo on a white card"). */
+.mt-foot-lockup { display: inline-flex; align-items: center; max-width: 100%; }
+.mt-foot-lockup--card { padding: 12px 22px; border-radius: 14px; background: #fff; }
+.mt-foot-lockup-img { display: block; height: var(--mt-lockup-h, 72px); width: auto; max-width: 100%; object-fit: contain; }
 
 /* ---------- Disclaimer ---------- */
 .mt-disclaimer { margin-top: 28px; padding: 18px 20px; border-radius: var(--mt-r); background: rgba(255, 255, 255, .05); font-size: 13px; line-height: 1.6; color: rgba(255, 255, 255, .6); }
@@ -111,4 +116,7 @@
   .mt-foot-brands { margin-left: 0; }
   /* One logo now, so phones show it at the set height (84px), only capped for very large settings. */
   .mt-foot-logo .mt-logo-img { height: min(var(--mt-foot-logo-h, 84px), 96px); }
+  /* The combined logo is about 5.5 times as wide as it is tall: on narrow phones it shrinks to the width. */
+  .mt-foot-brands { max-width: 100%; }
+  .mt-foot-lockup-img { height: auto; width: min(100%, calc(var(--mt-lockup-h, 72px) * 5.56)); }
 }

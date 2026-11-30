@@ -80,3 +80,18 @@
   #appointo-modal .appointo-left { border-top-left-radius: 22px; border-top-right-radius: 22px; }
   #appointo-modal .appointo-footer { border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
 }
+
+/* Whole consultation day (mt-appointo-hours.js, client 2026-11-28): the slots sit in a three-across grid like a
+   showtime list; times outside the bookable hours are greyed "Not available" chips and can't be picked. */
+#appointo-modal .mt-appt-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0 12px; font-size: 13px; font-weight: 600; color: #3A5263; }
+#appointo-modal .mt-appt-legend span { display: inline-flex; align-items: center; gap: 7px; }
+#appointo-modal .mt-appt-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+#appointo-modal .mt-appt-legend .is-open i { border: 2px solid #077C87; background: #FFFFFF; }
+#appointo-modal .mt-appt-legend .is-na i { background: #DCE3E8; }
+#appointo-modal .appointo-calendar-slots.mt-appt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; padding: 2px 4px 2px 2px; }
+#appointo-modal .mt-appt-grid > :is(.appointo-time-div, .mt-appt-na-wrap) { margin: 0 !important; padding: 0 !important; min-width: 0; }
+#appointo-modal .mt-appt-grid .appointo-slot { margin: 0 !important; padding: 11px 4px !important; font-size: 14px; line-height: 1.2; text-align: center; white-space: nowrap; }
+#appointo-modal .mt-appt-na { display: flex; align-items: center; justify-content: center; padding: 11px 4px; border: 1.5px solid #E1E8EC; border-radius: 999px; background: #F1F4F6; color: #A3B0BA; font-size: 14px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: not-allowed; user-select: none; }
+@media (max-width: 380px) {
+  #appointo-modal .appointo-calendar-slots.mt-appt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

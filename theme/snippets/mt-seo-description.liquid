@@ -1,0 +1,49 @@
+{%- doc -%}
+  Prints the meta description for the current page as plain text (escape it where it is used).
+  The admin's own description wins (Search engine listing on a page, product or collection, or Online Store >
+  Preferences for the home page). Without one, the matching line of Theme settings > Marcel search engines is used,
+  so no page goes out without a description (client QA 2026-11-28).
+
+  @example
+  {%- capture description -%}{% render 'mt-seo-description' %}{%- endcapture -%}
+{%- enddoc -%}
+{%- liquid
+  assign desc = page_description | strip
+  if desc == blank
+    assign key = ''
+    case request.page_type
+      when 'index'
+        assign desc = settings.mt_seo_home_description
+      when 'page'
+        assign key = page.handle
+      when 'product'
+        assign key = product.handle
+      when 'collection'
+        assign key = collection.handle
+      when 'blog'
+        assign key = blog.handle
+      when 'article'
+        assign key = article.handle
+    endcase
+
+    if desc == blank and key != blank and settings.mt_seo_descriptions != blank
+      assign lines = settings.mt_seo_descriptions | newline_to_br | split: '<br />'
+      for line in lines
+        assign parts = line | split: '|'
+        if parts.size > 1
+          assign line_key = parts.first | strip
+          if line_key == key
+            assign desc = line | remove_first: parts.first | remove_first: '|' | strip
+            break
+          endif
+        endif
+      endfor
+    endif
+
+    if desc == blank
+      assign desc = settings.mt_seo_default_description
+    endif
+  endif
+
+  echo desc | strip_html | remove: '™' | strip_newlines | strip
+-%}

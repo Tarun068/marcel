@@ -8,6 +8,22 @@
 {{ 'mt-booking.css' | asset_url | stylesheet_tag }}
 {{ 'mt-appointo.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'mt-booking-details.js' | asset_url }}" defer="defer"></script>
+{%- comment -%}
+  The whole consultation day in Appointo's calendar: times outside the bookable hours show greyed as
+  "Not available" (client, 2026-11-28). They never say "booked", because nobody booked them.
+{%- endcomment -%}
+{%- if section.settings.day_show -%}
+  <script type="application/json" id="MtApptHours">
+    {
+      "show": true,
+      "from": {{ section.settings.day_from | json }},
+      "to": {{ section.settings.day_to | json }},
+      "label": {{ section.settings.day_na_label | json }},
+      "open_label": {{ section.settings.day_open_label | json }}
+    }
+  </script>
+  <script src="{{ 'mt-appointo-hours.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
 
 {%- liquid
   assign s = section.settings
@@ -145,6 +161,12 @@
     { "type": "textarea", "id": "consent_text", "label": "Consent text", "info": "[fee] shows the booking fee.", "default": "I understand that a [fee] consultation fee is payable to reserve the slot and will be adjusted against an eligible MARCEL product purchase under the published terms. I agree that MARCEL may use my submitted details to manage this consultation request." },
     { "type": "textarea", "id": "terms_note", "label": "Terms note", "default": "*Eligible products, the adjustment period and how to redeem it are set out in our consultation terms." },
     { "type": "text", "id": "button_label", "label": "Button", "default": "Choose Your Slot" },
+    { "type": "header", "content": "Calendar day" },
+    { "type": "checkbox", "id": "day_show", "label": "Show the whole day in the calendar", "info": "Times outside the bookable hours in Appointo show greyed as not available.", "default": true },
+    { "type": "text", "id": "day_from", "label": "Day starts (24-hour, HH:MM)", "default": "10:00" },
+    { "type": "text", "id": "day_to", "label": "Day ends (24-hour, HH:MM)", "default": "22:00" },
+    { "type": "text", "id": "day_na_label", "label": "Label for other times", "default": "Not available" },
+    { "type": "text", "id": "day_open_label", "label": "Label for bookable times", "default": "Available" },
     { "type": "header", "content": "Order line names" },
     { "type": "text", "id": "prop_name", "label": "Name", "default": "Patient name" },
     { "type": "text", "id": "prop_age", "label": "Age", "default": "Age" },

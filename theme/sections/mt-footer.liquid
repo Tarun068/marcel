@@ -272,6 +272,31 @@
       {%- endif -%}
 
       <div class="mt-foot-brands">
+        {%- if s.brand_mode == 'lockup' -%}
+          {%- comment -%}
+            The client's combined JanSuta | MARCEL logo (2026-11-28), in its own colours. The built-in file is the
+            client's picture with the grey checkerboard baked into it turned into real transparency; nothing redrawn.
+            Its navy lettering disappears on the navy footer, so it sits on a white card unless that is switched off.
+          {%- endcomment -%}
+          {%- liquid
+            assign lock_h = s.lockup_height | default: 72
+            assign lock_alt = company_alt | append: ' and ' | append: shop.name
+            if s.lockup_alt != blank
+              assign lock_alt = s.lockup_alt
+            endif
+          -%}
+          <a
+            class="mt-foot-lockup{% if s.lockup_card %} mt-foot-lockup--card{% endif %}"
+            href="{{ routes.root_url }}"
+            style="--mt-lockup-h: {{ lock_h }}px;"
+          >
+            {%- if s.lockup_image != blank -%}
+              {{ s.lockup_image | image_url: width: 1200 | image_tag: loading: 'lazy', alt: lock_alt, class: 'mt-foot-lockup-img', widths: '400, 600, 800, 1200', sizes: '(max-width: 760px) 92vw, 460px' }}
+            {%- else -%}
+              <img class="mt-foot-lockup-img" src="{{ 'mt-logo-lockup.webp' | asset_url }}" width="800" height="144" alt="{{ lock_alt | escape }}" loading="lazy">
+            {%- endif -%}
+          </a>
+        {%- else -%}
         {%- liquid
           # Same trims as the header: cut the empty canvas around the logo so the drawing itself fills the height.
           assign foot_logo = s.logo
@@ -310,6 +335,7 @@
           {%- render 'mt-logo', image: foot_logo, light: true, tagline: true, sizes: foot_sizes, crop_left: f_left, crop_top: f_top, crop_width: f_width, crop_height: f_height -%}
         </a>
         {{ company_logo }}
+        {%- endif -%}
       </div>
     </div>
 
@@ -347,10 +373,55 @@
   "max_blocks": 8,
   "settings": [
     {
+      "type": "select",
+      "id": "brand_mode",
+      "label": "Logos at the bottom",
+      "options": [
+        {
+          "value": "lockup",
+          "label": "Combined JanSuta and MARCEL logo"
+        },
+        {
+          "value": "separate",
+          "label": "MARCEL logo and company logo"
+        }
+      ],
+      "default": "lockup"
+    },
+    {
+      "type": "image_picker",
+      "id": "lockup_image",
+      "label": "Combined logo",
+      "info": "Leave empty to use the JanSuta and MARCEL logo supplied by the client (transparent, in colour). Use a PNG with a transparent background."
+    },
+    {
+      "type": "checkbox",
+      "id": "lockup_card",
+      "label": "Show the combined logo on a white card",
+      "info": "The logo's navy lettering is hard to read straight on the dark footer.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "lockup_height",
+      "label": "Combined logo height",
+      "min": 40,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "text",
+      "id": "lockup_alt",
+      "label": "Combined logo description (alt text)",
+      "info": "Empty uses the company name and the store name."
+    },
+    {
       "type": "image_picker",
       "id": "logo",
       "label": "Logo image",
-      "info": "Leave empty to use the white Marcel mark with the logo text."
+      "info": "Used with \"MARCEL logo and company logo\". Leave empty to use the white Marcel mark with the logo text."
     },
     {
       "type": "checkbox",
