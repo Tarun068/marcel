@@ -102,6 +102,10 @@ mt-result { display: block; }
 @media (max-width: 920px) {
   .mt-plan-box { position: static; }
 }
+/* Recommended products: always right under the white pathway section, so the two share one gap. */
+.mt-result-recs { padding-top: 0; }
+/* Four cards in a row keep the price and Add to cart on one line, like three cards and You May Also Like. */
+.mt-result .mt-result-recs .mt-pgrid .mt-pcard--compact .mt-pfoot { display: flex; }
 
 .mt-next-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: clamp(20px, 3vw, 30px); border-radius: var(--mt-r-xl); background: var(--mt-paper); border: 1px solid var(--mt-line); }
 @media (max-width: 820px) {

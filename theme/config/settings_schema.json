@@ -1687,8 +1687,8 @@
         "type": "text",
         "id": "mt_whatsapp_number",
         "label": "WhatsApp number",
-        "info": "Digits only, with country code. Example: 919909329920",
-        "default": "919909329920"
+        "info": "Digits only, with country code. Example: 918780425600",
+        "default": "918780425600"
       },
       {
         "type": "text",
@@ -1704,7 +1704,7 @@
         "type": "text",
         "id": "mt_phone",
         "label": "Phone number (as shown)",
-        "default": "+91 99093 29920"
+        "default": "+91 87804 25600"
       },
       {
         "type": "text",

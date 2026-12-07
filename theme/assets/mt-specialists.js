@@ -43,7 +43,17 @@ if (!customElements.get('mt-specialists')) {
           const home = String(this.t.firstState || '').trim().toLowerCase();
           const rank = (p) => (home && String(p.state || '').toLowerCase() === home ? 0 : 1);
           const by = (k) => (a, b) => String(a[k] || '').localeCompare(String(b[k] || ''));
-          this.people.sort((a, b) => rank(a) - rank(b) || by('state')(a, b) || by('city')(a, b) || by('name')(a, b));
+          if (this.t.order === 'state') {
+            this.people.sort((a, b) => rank(a) - rank(b) || by('state')(a, b) || by('city')(a, b) || by('name')(a, b));
+          } else {
+            // Registration order (client, 2026-12-03): OSD-0001, OSD-0002 and on, by the number in the registration;
+            // doctors without one come last, by name. Two missing numbers give NaN, which falls through to the names.
+            const num = (p) => {
+              const m = String(p.registration || '').match(/\d+/);
+              return m ? parseInt(m[0], 10) : Infinity;
+            };
+            this.people.sort((a, b) => num(a) - num(b) || by('registration')(a, b) || by('name')(a, b));
+          }
           this.sample = !!data.sample;
         } catch (e) {
           this.t = {};

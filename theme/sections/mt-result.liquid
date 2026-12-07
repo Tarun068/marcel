@@ -12,7 +12,24 @@
   assign outcomes = section.blocks | where: 'type', 'outcome'
   assign tips = section.blocks | where: 'type', 'tip'
   assign centers = '11.5,32.7,51.9,71.2,90.4' | split: ','
+  # Recommended products (client, 2026-12-03): each Result block picks its own products, shown as the shop's
+  # product cards with Add to cart under the pathway. The card stylesheet loads only when a result has some.
+  assign has_recs = false
+  for o in outcomes
+    if o.settings.rec_products.size > 0
+      assign has_recs = true
+      break
+    endif
+  endfor
+  assign rec_compact = true
+  if section.settings.rec_card_style == 'detailed'
+    assign rec_compact = false
+  endif
+  assign rec_sizes = '(min-width: 1440px) 450px, (min-width: 961px) 31vw, (min-width: 761px) 46vw, 82vw'
 -%}
+{%- if has_recs or request.design_mode -%}
+  {{ 'mt-products.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
 
 <mt-result
   class="mt mt-result"
@@ -182,6 +199,39 @@
           </div>
         </div>
       </section>
+
+      {%- liquid
+        assign recs = block.settings.rec_products
+        # Form ids carry the result block id, because the same product can be recommended in several results.
+        assign rec_sid = section.id | append: '-' | append: block.id
+        assign rec_text = block.settings.rec_text | default: section.settings.rec_text | escape
+      -%}
+      {%- if recs.size > 0 -%}
+        <section class="mt mt-section mt-section--tight mt-bg-paper mt-result-recs">
+          <div class="mt-wrap">
+            {%- render 'mt-sec-head', eyebrow: section.settings.rec_eyebrow, heading: section.settings.rec_heading, text: rec_text -%}
+            <div class="mt-pgrid mt-swipe">
+              {%- for item in recs -%}
+                {%- if item.tags contains 'mt-hidden' -%}{%- continue -%}{%- endif -%}
+                {%- render 'mt-product-card',
+                  product: item,
+                  compact: rec_compact,
+                  section_id: rec_sid,
+                  add_label: section.settings.rec_add_label,
+                  details_label: section.settings.rec_details_label,
+                  sold_out_label: section.settings.rec_sold_out_label,
+                  image_fit: 'cover',
+                  sizes: rec_sizes
+                -%}
+              {%- endfor -%}
+            </div>
+          </div>
+        </section>
+      {%- elsif request.design_mode and block.settings.key != 'stage5' and block.settings.key != 'investigate' -%}
+        <section class="mt-section mt-section--tight mt-bg-paper mt-result-recs">
+          <div class="mt-wrap"><p class="mt-placeholder">Pick the recommended products for this result in its Result block.</p></div>
+        </section>
+      {%- endif -%}
 
       <section class="mt-section mt-section--tight mt-bg-mist">
         <div class="mt-wrap">
@@ -435,6 +485,68 @@
       "label": "WhatsApp message",
       "info": "[result] is replaced with the result title.",
       "default": "Hi MARCEL Team, I'd like to talk to a MARCEL OSMF Consultant. My self-check result: [result]."
+    },
+    {
+      "type": "header",
+      "content": "Recommended products"
+    },
+    {
+      "type": "paragraph",
+      "content": "Pick the products in each Result block. They show as product cards with Add to cart, under the pathway."
+    },
+    {
+      "type": "text",
+      "id": "rec_eyebrow",
+      "label": "Eyebrow",
+      "default": "Based on your answers"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "rec_heading",
+      "label": "Heading",
+      "default": "Recommended Products"
+    },
+    {
+      "type": "textarea",
+      "id": "rec_text",
+      "label": "Text",
+      "info": "A Result block can have its own text.",
+      "default": "These products are part of the pathway that matches your answers. A qualified healthcare professional should confirm your stage before you start."
+    },
+    {
+      "type": "select",
+      "id": "rec_card_style",
+      "label": "Card style",
+      "options": [
+        {
+          "value": "compact",
+          "label": "Compact, as in You May Also Like"
+        },
+        {
+          "value": "detailed",
+          "label": "Detailed, as on the shop page"
+        }
+      ],
+      "default": "compact"
+    },
+    {
+      "type": "text",
+      "id": "rec_add_label",
+      "label": "Add to cart label",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "rec_details_label",
+      "label": "Product details link",
+      "info": "Detailed cards only.",
+      "default": "View product details"
+    },
+    {
+      "type": "text",
+      "id": "rec_sold_out_label",
+      "label": "Sold out label",
+      "default": "Sold out"
     },
     {
       "type": "header",
@@ -712,6 +824,23 @@
           "id": "kit_label",
           "label": "Add to cart label",
           "default": "Add Foundation Kit to cart"
+        },
+        {
+          "type": "header",
+          "content": "Recommended products"
+        },
+        {
+          "type": "product_list",
+          "id": "rec_products",
+          "label": "Products",
+          "limit": 6,
+          "info": "Product cards with Add to cart, under the pathway. Leave empty to show none."
+        },
+        {
+          "type": "textarea",
+          "id": "rec_text",
+          "label": "Text",
+          "info": "Empty uses the text in the section settings."
         },
         {
           "type": "header",
