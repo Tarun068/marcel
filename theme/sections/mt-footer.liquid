@@ -28,7 +28,7 @@
 
 {%- capture social_links -%}
   {%- comment -%} Footer link first, then the matching link from Theme settings > Social media. {%- endcomment -%}
-  {%- assign socials = 'instagram:Instagram:instagram:social_instagram_link,linkedin:LinkedIn:linkedin:,x:X:x-logo:social_twitter_link,facebook:Facebook:facebook:social_facebook_link,youtube:YouTube:youtube:social_youtube_link' | split: ',' -%}
+  {%- assign socials = 'instagram:Instagram:instagram:social_instagram_link,linkedin:LinkedIn:linkedin:,threads:Threads:threads:,x:X:x-logo:social_twitter_link,facebook:Facebook:facebook:social_facebook_link,youtube:YouTube:youtube:social_youtube_link' | split: ',' -%}
   {%- for row in socials -%}
     {%- liquid
       assign parts = row | split: ':'
@@ -582,6 +582,11 @@
       "type": "url",
       "id": "social_linkedin",
       "label": "LinkedIn"
+    },
+    {
+      "type": "url",
+      "id": "social_threads",
+      "label": "Threads"
     },
     {
       "type": "url",

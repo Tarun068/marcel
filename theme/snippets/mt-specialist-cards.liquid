@@ -1,0 +1,184 @@
+{%- comment -%}
+  The OSMF Specialist cards as plain HTML, in the same markup assets/mt-specialists.js builds (card()), so every
+  doctor is in the page itself for search engines, text-only readers and visitors without JavaScript (client gap
+  audit, 2026-12-07: a text fetch saw no doctors because the cards were built only by the script). On load the
+  script replaces these cards with its own, so state, city chips, PIN search and Near me work as before.
+
+  Accepts:
+  - people: {Array} shop.metaobjects.osmf_specialist.values (inside the section's paginate)
+  - s: {Object} the finder section's settings (labels)
+  - wa: {String} WhatsApp number, digits only
+
+  Order: the script's default "registration" order (OSD-0001 first, entries without a registration last, by name).
+  Registrations are zero-padded (OSD-0001), so sorting the text gives the number order. With list_order "state"
+  the script re-sorts on load.
+{%- endcomment -%}
+{%- if people.size > 0 -%}
+  {%- capture keys -%}
+    {%- for p in people -%}
+      {%- assign key = p.registration.value | default: '' | strip | upcase -%}
+      {%- if key == blank -%}{%- assign key = p.name.value | default: '' | strip | upcase | prepend: '~' -%}{%- endif -%}
+      {{- key | replace: '|', ' ' | replace: '^', ' ' -}}^{{- forloop.index0 -}}{%- unless forloop.last -%}|{%- endunless -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- assign keys = keys | split: '|' | sort -%}
+  {%- for key in keys -%}
+    {%- comment -%} The metaobject list can be looped but not indexed (people[i] is empty), so offset picks the entry. {%- endcomment -%}
+    {%- assign i = key | split: '^' | last | plus: 0 -%}
+    {%- for p in people offset: i limit: 1 -%}
+    {%- liquid
+      assign name = p.name.value | default: '' | strip
+      assign qual = p.qualification.value | default: '' | strip
+      assign reg = p.registration.value | default: '' | strip
+      assign clinic = p.clinic_name.value | default: '' | strip
+      assign address = p.address.value | default: '' | strip
+      assign area = p.area.value | default: '' | strip
+      assign city = p.city.value | default: '' | strip
+      assign district = p.district.value | default: '' | strip
+      assign state = p.state.value | default: '' | strip
+      assign pin = p.pincode.value | default: '' | strip
+      assign phone = p.phone.value | default: '' | strip
+      assign phone2 = p.alternate_phone.value | default: '' | strip
+      assign hours = p.hours.value | default: '' | strip
+      assign map = p.map_link.value | default: '' | strip
+      assign lat = p.latitude.value | default: '' | append: '' | strip
+      assign lng = p.longitude.value | default: '' | append: '' | strip
+
+      # Initials as the script makes them: a leading "Dr." or "Dr " dropped, then the first letters of two words.
+      assign short = name
+      assign lower = name | downcase
+      assign first3 = lower | slice: 0, 3
+      if first3 == 'dr.' or first3 == 'dr '
+        assign short = name | slice: 3, 300 | strip
+      endif
+      assign words = short | split: ' '
+      assign initials = words[0] | slice: 0 | upcase
+      if words.size > 1
+        assign second = words[1] | slice: 0 | upcase
+        assign initials = initials | append: second
+      endif
+
+      assign where = qual
+      if s.role_label != blank
+        if where != blank
+          assign where = where | append: ', ' | append: s.role_label
+        else
+          assign where = s.role_label
+        endif
+      endif
+
+      assign place = city | default: district
+
+      # Address in the Indian order: clinic and street, town, district (when it differs), state, then the PIN.
+      assign district_shown = ''
+      assign district_lower = district | downcase
+      assign city_lower = city | downcase
+      if district != blank and district_lower != city_lower
+        assign district_shown = district
+      endif
+      assign parts = clinic | append: '^' | append: address | append: '^' | append: area | append: '^' | append: city | append: '^' | append: district_shown | append: '^' | append: state | split: '^'
+      assign addr = ''
+      for part in parts
+        if part != blank
+          if addr != blank
+            assign addr = addr | append: ', '
+          endif
+          assign addr = addr | append: part
+        endif
+      endfor
+      if pin != blank
+        assign addr = addr | append: ' ' | append: pin
+      endif
+
+      assign tel = phone | remove: ' '
+      assign tel2 = phone2 | remove: ' '
+
+      assign located = false
+      if map != blank or clinic != blank or address != blank
+        assign located = true
+      endif
+      if lat != blank and lng != blank
+        assign located = true
+      endif
+      if map != blank
+        assign dir_url = map
+      else
+        if lat != blank and lng != blank
+          assign dest = lat | append: ',' | append: lng
+        else
+          assign dest_parts = clinic | append: '^' | append: address | append: '^' | append: area | append: '^' | append: city | append: '^' | append: pin | split: '^'
+          assign dest = ''
+          for part in dest_parts
+            if part != blank
+              if dest != blank
+                assign dest = dest | append: ', '
+              endif
+              assign dest = dest | append: part
+            endif
+          endfor
+        endif
+        assign dest_q = dest | url_encode
+        assign dir_url = 'https://www.google.com/maps/dir/?api=1&destination=' | append: dest_q
+      endif
+
+      assign wa_url = ''
+      if wa != blank and s.share_label != blank
+        assign msg = s.share_message | default: '' | replace_first: '[doctor]', name | replace_first: '[city]', city
+        assign wa_url = 'https://wa.me/' | append: wa
+        if msg != blank
+          assign msg_q = msg | url_encode | replace: '+', '%20'
+          assign wa_url = wa_url | append: '?text=' | append: msg_q
+        endif
+      endif
+    -%}
+    <article class="mt-clinic">
+      <div class="mt-clinic-top">
+        <span class="mt-initials mt-spec-avatar">
+          {%- if p.photo.value != blank -%}
+            <img src="{{ p.photo.value | image_url: width: 160 }}" alt="" loading="lazy">
+          {%- else -%}
+            {{- initials | escape -}}
+          {%- endif -%}
+        </span>
+        <div><h3>{{ name | escape }}</h3><p class="mt-clinic-where">{{ where | escape }}</p></div>
+      </div>
+      <div class="mt-clinic-meta">
+        {%- if reg != blank -%}
+          <div class="mt-clinic-row">{%- render 'mt-icon', icon: 'patent' -%}<p>{% if s.registration_label != blank %}<b>{{ s.registration_label | escape }}: </b>{% endif %}{{ reg | escape }}</p></div>
+        {%- endif -%}
+        {%- if phone != blank or phone2 != blank -%}
+          <div class="mt-clinic-row">{%- render 'mt-icon', icon: 'phone' -%}<p>
+            {%- if s.phone_label != blank %}<b>{{ s.phone_label | escape }}: </b>{% endif -%}
+            {%- if phone != blank -%}<a href="tel:{{ tel | escape }}">{{ phone | escape }}</a>{%- endif -%}
+            {%- if phone != blank and phone2 != blank -%}, {% endif -%}
+            {%- if phone2 != blank -%}<a href="tel:{{ tel2 | escape }}">{{ phone2 | escape }}</a>{%- endif -%}
+          </p></div>
+        {%- endif -%}
+        {%- if place != blank -%}
+          <div class="mt-clinic-row">{%- render 'mt-icon', icon: 'pin' -%}<p>{% if s.city_label != blank %}<b>{{ s.city_label | escape }}: </b>{% endif %}{{ place | escape }}</p></div>
+        {%- endif -%}
+        {%- if addr != blank -%}
+          <div class="mt-clinic-row">{%- render 'mt-icon', icon: 'clinic' -%}<p>{% if s.address_label != blank %}<b>{{ s.address_label | escape }}: </b>{% endif %}{{ addr | escape }}</p></div>
+        {%- endif -%}
+        {%- if hours != blank -%}
+          <div class="mt-clinic-row">{%- render 'mt-icon', icon: 'clock' -%}<p>{{ hours | escape }}</p></div>
+        {%- endif -%}
+      </div>
+      {%- if s.referral_text != blank -%}
+        <p class="mt-clinic-ref">{%- render 'mt-icon', icon: 'info' -%}{{ s.referral_text | escape }}</p>
+      {%- endif -%}
+      <div class="mt-clinic-actions">
+        {%- if phone != blank -%}
+          <a class="mt-btn mt-btn-primary mt-btn-sm" href="tel:{{ tel | escape }}">{%- render 'mt-icon', icon: 'phone' -%}{{ s.call_label | escape }}</a>
+        {%- endif -%}
+        {%- if located -%}
+          <a class="mt-btn mt-btn-secondary mt-btn-sm" href="{{ dir_url | escape }}" target="_blank" rel="noopener">{%- render 'mt-icon', icon: 'pin' -%}{{ s.directions_label | escape }}</a>
+        {%- endif -%}
+        {%- if wa_url != blank -%}
+          <a class="mt-btn mt-btn-wa mt-btn-sm" href="{{ wa_url | escape }}" target="_blank" rel="noopener">{%- render 'mt-icon', icon: 'whatsapp' -%}{{ s.share_label | escape }}</a>
+        {%- endif -%}
+      </div>
+    </article>
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endif -%}

@@ -10,7 +10,7 @@
       2026-11-23). "only light" asks them to keep the site's colours. mt-base.css sets the same on :root.
     {%- endcomment -%}
     <meta name="color-scheme" content="only light">
-    <meta name="theme-color" content="">
+    <meta name="theme-color" content="{{ settings.mt_color_navy | default: '#0B2A45' }}">
     <link rel="canonical" href="{{ canonical_url }}">
 
     {% render 'optimization' %}

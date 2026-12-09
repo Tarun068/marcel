@@ -52,7 +52,11 @@
   <div class="mt-wrap mt-founder{% if section.settings.quote_position == 'right' %} mt-founder--reverse{% endif %}{% if section.settings.photo_size == 'text' and section.settings.photo != blank %} mt-founder--fit{% endif %}">
     <figure class="mt-founder-photo{% if section.settings.photo == blank %} mt-founder-photo--empty{% endif %}">
       {%- if section.settings.photo != blank -%}
-        {{ section.settings.photo | image_url: width: 1000 | image_tag: loading: 'lazy', alt: section.settings.name, sizes: '(min-width: 990px) 40vw, 92vw', widths: '400, 600, 800, 1000' }}
+        {%- liquid
+          # No name yet (the About team card): the role describes the photo instead of an empty alt.
+          assign photo_alt = section.settings.name | default: section.settings.role
+        -%}
+        {{ section.settings.photo | image_url: width: 1000 | image_tag: loading: 'lazy', alt: photo_alt, sizes: '(min-width: 990px) 40vw, 92vw', widths: '400, 600, 800, 1000' }}
       {%- else -%}
         <span class="mt-founder-fallback" aria-hidden="true">
           <svg viewBox="0 0 48 48"><use href="#mt-logo-mark"/></svg>

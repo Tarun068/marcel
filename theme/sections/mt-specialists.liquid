@@ -50,12 +50,30 @@
         </button>
       </div>
       <div class="mt-chips mt-clinic-chips" role="group" aria-label="{{ s.chips_label | escape }}" data-mt-chips></div>
-      <div class="mt-result-line">
-        <span data-mt-count aria-live="polite"></span>
-        {%- if s.sample_label != blank -%}<span class="mt-tag-sample" data-mt-sample hidden>{{ s.sample_label | escape }}</span>{%- endif -%}
-      </div>
-      <p class="mt-err" data-mt-locate-msg hidden></p>
-      <div class="mt-clinic-grid" data-mt-list></div>
+      {%- comment -%}
+        The count and the cards are written into the page here (snippets/mt-specialist-cards.liquid), so every
+        doctor can be read without JavaScript; mt-specialists.js replaces both with its own on load (2026-12-07).
+      {%- endcomment -%}
+      {%- paginate shop.metaobjects.osmf_specialist.values by 250 -%}
+        {%- liquid
+          assign people = shop.metaobjects.osmf_specialist.values
+          assign count_text = ''
+          if people.size > 0
+            if people.size == 1
+              assign count_text = s.count_one | default: '[n]'
+            else
+              assign count_text = s.count_many | default: '[n]'
+            endif
+            assign count_text = count_text | replace: '[n]', people.size | replace: '[where]', s.where_all
+          endif
+        -%}
+        <div class="mt-result-line">
+          <span data-mt-count aria-live="polite">{{ count_text | escape }}</span>
+          {%- if s.sample_label != blank -%}<span class="mt-tag-sample" data-mt-sample hidden>{{ s.sample_label | escape }}</span>{%- endif -%}
+        </div>
+        <p class="mt-err" data-mt-locate-msg hidden></p>
+        <div class="mt-clinic-grid" data-mt-list>{%- render 'mt-specialist-cards', people: people, s: s, wa: wa_digits -%}</div>
+      {%- endpaginate -%}
 
       <div class="mt-empty" data-mt-empty hidden>
         {%- render 'mt-icon', icon: 'doctor' -%}

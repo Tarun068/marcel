@@ -453,7 +453,7 @@
         "heading_size": "large",
         "heading": "A Clinical Point of Contact for Our Specialist Network",
         "text": "",
-        "body": "<p>As the OSMF Specialist Doctor network grows, she serves as a key clinical point of contact for participating doctors: helping them understand MARCEL OMR Therapy, supporting clinical orientation and facilitating coordination with the JanSuta team.</p>",
+        "body": "<p>As the OSMF Specialist Doctor network grows, our Clinical Consultant serves as a key clinical point of contact for participating doctors: helping them understand MARCEL OMR Therapy, supporting clinical orientation and facilitating coordination with the JanSuta team.</p>",
         "link_label": "",
         "link": "",
         "background": "paper",
@@ -567,6 +567,20 @@
         "spacing": "normal"
       }
     },
+    "certified": {
+      "type": "mt-picture-banner",
+      "settings": {
+        "art": "certified",
+        "size": "picture",
+        "alt": "JanSuta Pharmaceuticals, Certified for Excellence: ISO 9001:2015 Quality Management System, ISO 14001:2015 Environmental Management System, ISO 22000:2018 Food Safety Management System, GMP Good Manufacturing Practice, and FDA Regulatory Guideline Compliance, Certificate of Compliance for the certified scope. Building healthcare on a foundation of quality, safety and trust.",
+        "lang": "page",
+        "link_to": "none",
+        "background": "mist",
+        "sheet": false,
+        "spacing": "tight",
+        "join_next": false
+      }
+    },
     "cta": {
       "type": "mt-cta-band",
       "settings": {
@@ -633,6 +647,7 @@
     "team",
     "history",
     "brand_history",
+    "certified",
     "cta",
     "disclaimer"
   ]
