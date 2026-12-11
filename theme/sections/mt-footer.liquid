@@ -130,7 +130,7 @@
         endif
         assign has_reach = false
         if s.show_contact
-          if settings.mt_phone != blank or settings.mt_email != blank
+          if settings.mt_phone != blank or settings.mt_email != blank or s.hours != blank
             assign has_reach = true
           endif
         endif
@@ -161,6 +161,9 @@
               {%- endif -%}
               {%- if settings.mt_email != blank -%}
                 <a href="mailto:{{ settings.mt_email }}">{%- render 'mt-icon', icon: 'mail' -%}{{ settings.mt_email | escape }}</a>
+              {%- endif -%}
+              {%- if s.hours != blank -%}
+                <p class="mt-foot-hours">{%- render 'mt-icon', icon: 'clock' -%}<span>{{ s.hours | escape }}</span></p>
               {%- endif -%}
             </div>
           {%- endif -%}
@@ -517,6 +520,13 @@
       "id": "email_label",
       "label": "Email button",
       "default": "Email Us"
+    },
+    {
+      "type": "text",
+      "id": "hours",
+      "label": "Office hours",
+      "info": "Shown under the phone and email. Leave empty to hide.",
+      "default": "Office hours: 10 AM to 6 PM"
     },
     {
       "type": "header",

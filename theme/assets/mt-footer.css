@@ -32,6 +32,7 @@
 .mt-foot-reach a { display: inline-flex; align-items: center; gap: 8px; color: var(--mt-on-dark); font-weight: 700; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 5px; }
 .mt-foot-reach a:hover { color: var(--mt-mint); text-decoration-color: currentColor; }
 .mt-foot-reach .mt-i { width: 17px; height: 17px; color: var(--mt-mint); }
+.mt-foot-hours { display: flex; align-items: center; gap: 8px; flex-basis: 100%; margin: 0; color: var(--mt-on-dark); font-weight: 600; }
 .mt-foot-copy { color: rgba(255, 255, 255, .76); }
 .mt-foot-company { display: grid; gap: 6px; font-style: normal; }
 .mt-foot-company b { color: var(--mt-on-dark); }

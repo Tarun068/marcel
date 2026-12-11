@@ -66,8 +66,9 @@
   @media (max-width: 760px) {
     .mt-spot-card, .mt-spot-card--right { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; }
     .mt-spot-card--right .mt-spot-photo { order: 0; }
-    .mt-spot-photo { min-height: 0; aspect-ratio: 4 / 3; }
-    .mt-spot-photo img { object-position: center 26%; }
+    .mt-spot-photo { display: block; align-self: start; min-height: 0; }
+    .mt-spot-photo img { position: relative; inset: auto; display: block; width: 100%; height: auto; max-height: 520px; aspect-ratio: 4 / 5; object-position: center 22%; }
+    .mt-spot-photo .mt-spot-initials { margin: 48px auto; }
     .mt-spot-info { padding: 18px 6px 8px; }
     .mt-spot-quote { margin-top: 16px; }
     .mt-spot-quote::after { top: -30px; right: 18px; font-size: 160px; }
