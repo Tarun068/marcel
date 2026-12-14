@@ -167,7 +167,6 @@
               {%- endif -%}
             </div>
           {%- endif -%}
-          {%- if copyright != blank -%}<p class="mt-foot-copy">{{ copyright }}</p>{%- endif -%}
           {%- if has_company -%}
             <address class="mt-foot-company">
               {%- if s.company_name != blank or s.address != blank -%}
@@ -274,6 +273,7 @@
         </div>
       {%- endif -%}
 
+      <div class="mt-foot-brandcol">
       <div class="mt-foot-brands">
         {%- if s.brand_mode == 'lockup' -%}
           {%- comment -%}
@@ -339,6 +339,19 @@
         </a>
         {{ company_logo }}
         {%- endif -%}
+      </div>
+      {%- comment -%}
+        Copyright line in small text under the logo (client, 2026-12-14). With a link set, the line opens that page.
+      {%- endcomment -%}
+      {%- if copyright != blank -%}
+        <p class="mt-foot-copy mt-foot-copy--brand">
+          {%- if s.copyright_link != blank -%}
+            <a href="{{ s.copyright_link }}"{% if s.copyright_link contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ copyright }}</a>
+          {%- else -%}
+            {{ copyright }}
+          {%- endif -%}
+        </p>
+      {%- endif -%}
       </div>
     </div>
 
@@ -645,7 +658,7 @@
     },
     {
       "type": "header",
-      "content": "Copyright and cookie link (shown on the right)"
+      "content": "Copyright line (under the logo) and cookie link"
     },
     {
       "type": "text",
@@ -653,6 +666,12 @@
       "label": "Copyright text",
       "info": "[year] is replaced with the current year.",
       "default": "© [year] MARCEL OMR Therapy by JanSuta Pharmaceuticals. MARCEL® is a registered trademark of JanSuta Pharmaceuticals."
+    },
+    {
+      "type": "url",
+      "id": "copyright_link",
+      "label": "Copyright link",
+      "info": "Optional. Paste a web address or pick a page, and the copyright line opens it."
     },
     {
       "type": "text",

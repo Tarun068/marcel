@@ -70,7 +70,13 @@
 .mt-ai-ico--claude .mt-bi { width: 21px; height: 21px; }
 /* MARCEL logo at the bottom right, as in the sample. The JanSuta logo card beside it (after a thin rule) is switched
    off since 2026-11-23 (client: it looked like a patch; one logo at the bottom), but stays available in the settings. */
-.mt-foot-brands { display: flex; align-items: center; gap: 22px; margin-left: auto; }
+.mt-foot-brands { display: flex; align-items: center; gap: 22px; }
+/* Logo with the copyright line in small text under it (client, 2026-12-14). The line takes the logo's width
+   (width 0 plus min-width 100% keeps it from widening the column). */
+.mt-foot-brandcol { display: grid; gap: 14px; margin-left: auto; }
+.mt .mt-foot-copy--brand { width: 0; min-width: 100%; margin: 0; font-size: 13px; line-height: 1.6; }
+.mt-foot-copy--brand a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 3px; }
+.mt-foot-copy--brand a:hover { color: var(--mt-mint); text-decoration-color: currentColor; }
 .mt-foot-logo { display: flex; align-items: center; width: fit-content; }
 .mt-foot-logo .mt-logo-img { height: var(--mt-foot-logo-h, 84px); width: auto; }
 /* A coloured logo on the navy footer is shown in white so it stays visible (setting "Show the logo in white"). */
@@ -114,7 +120,7 @@
   .mt .mt-foot-col--states .mt-foot-all { grid-column: 1 / -1; }
   .mt-foot-info { grid-template-columns: minmax(0, 1fr); }
   .mt-foot-bar { flex-direction: column; align-items: flex-start; }
-  .mt-foot-brands { margin-left: 0; }
+  .mt-foot-brandcol { margin-left: 0; max-width: 100%; }
   /* One logo now, so phones show it at the set height (84px), only capped for very large settings. */
   .mt-foot-logo .mt-logo-img { height: min(var(--mt-foot-logo-h, 84px), 96px); }
   /* The combined logo is about 5.5 times as wide as it is tall: on narrow phones it shrinks to the width. */
