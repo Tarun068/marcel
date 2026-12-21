@@ -155,7 +155,7 @@
     "blocks": {
       "14060646107696862457": {
         "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-        "disabled": false,
+        "disabled": true,
         "settings": {}
       },
       "9278379683843197553": {
@@ -169,6 +169,17 @@
         "settings": {
           "storefrontAccessToken": "",
           "scriptInitMode": "immediate"
+        }
+      },
+      "18440800203586665977": {
+        "type": "shopify://apps/razorpay-trusted-business/blocks/review-widget-embed/a54835d4-011c-47fe-94db-3731e39152d6",
+        "disabled": false,
+        "settings": {
+          "enable_reviews": true,
+          "enable_star_rating": true,
+          "primary_color": "",
+          "star_color": "",
+          "schema_mode": "default"
         }
       }
     },

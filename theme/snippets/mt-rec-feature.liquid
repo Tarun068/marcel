@@ -1,0 +1,114 @@
+{%- comment -%}
+  One recommended product as a large buy panel on the self-check result page (client, 2026-12-17): the product's
+  picture, its stage tag, name, short line, price, key points, quantity, Add to cart and Buy it now, and a link to
+  the full product page. Used for the kit that matches the result (Foundation for Stage 1 or 2, Advance for 3 or 4).
+
+  Accepts:
+  - product: {Object} product
+  - form_id: {String} unique form id
+  - section_id: {String} section id
+  - add_label: {String} Add to cart label
+  - sold_out_label: {String} label when the product is unavailable
+  - qty_label: {String} quantity label
+  - details_label: {String} link to the product page (optional)
+  - buy_now: {Boolean} show Shopify's Buy it now button
+
+  Usage:
+  {% render 'mt-rec-feature', product: item, form_id: 'MtRec-1', section_id: section.id, add_label: 'Add to cart', buy_now: true %}
+{%- endcomment -%}
+{%- capture handle_art -%}{% render 'mt-art-for', product: product %}{%- endcapture -%}
+{%- capture defaults -%}{% render 'mt-product-defaults', product: product %}{%- endcapture -%}
+{%- liquid
+  assign d = defaults | split: '|'
+  assign mf = product.metafields.marcel
+  assign title = product.title | remove: '™'
+  assign role = mf.role.value | default: d[0]
+  assign color = mf.color.value | default: d[1] | default: '#077C87'
+  assign meta = mf.type_label.value | default: d[2]
+  assign current = product.selected_or_first_available_variant
+  assign image = current.featured_image | default: product.featured_image
+  assign art = handle_art | default: 'none'
+  assign url = product.url
+  assign add = add_label | default: 'Add to cart'
+  assign qty_id = form_id | append: '-qty'
+  assign has_sizes = false
+  if product.has_only_default_variant == false and product.variants.size > 1
+    assign has_sizes = true
+  endif
+-%}
+<article class="mt-recf" style="--pc: {{ color }};">
+  <a class="mt-recf-media" href="{{ url }}" aria-label="{{ title | escape }}">
+    {%- render 'mt-pack-media', image: image, art: art, kit: mf.kit_items.value, alt: title, sizes: '(min-width: 1100px) 520px, (min-width: 761px) 44vw, 92vw', fit: 'contain' -%}
+  </a>
+  <div class="mt-recf-info">
+    {%- if role != blank -%}<span class="mt-recf-tag">{{ role | escape }}</span>{%- endif -%}
+    <h3 class="mt-recf-title"><a href="{{ url }}">{{ title | escape | replace: 'OMR Therapy', 'OMR&nbsp;Therapy' }}</a></h3>
+    {%- if meta != blank -%}<p class="mt-recf-meta">{{ meta | escape }}</p>{%- endif -%}
+    {%- render 'mt-price', product: product, variant: current, class: 'mt-recf-price' -%}
+
+    {%- if mf.benefits.value.size > 0 -%}
+      <ul class="mt-checks mt-recf-points">
+        {%- for line in mf.benefits.value limit: 4 -%}
+          <li>{%- render 'mt-icon', icon: 'check' -%}<span>{{ line | escape }}</span></li>
+        {%- endfor -%}
+      </ul>
+    {%- elsif d[4] != blank -%}
+      {%- assign lines = d[4] | split: ';' -%}
+      <ul class="mt-checks mt-recf-points">
+        {%- for line in lines -%}
+          <li>{%- render 'mt-icon', icon: 'check' -%}<span>{{ line | escape }}</span></li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if settings.mt_hide_prices and settings.mt_whatsapp_number != blank -%}
+      {%- assign enquiry = settings.mt_enquire_message | default: 'Hi MARCEL Team, I would like to know more about' | append: ' ' | append: title -%}
+      {%- capture wa -%}{% render 'mt-wa-url', message: enquiry %}{%- endcapture -%}
+      <a class="mt-btn mt-btn-wa" href="{{ wa }}" target="_blank" rel="noopener">{%- render 'mt-icon', icon: 'whatsapp' -%}{{ settings.mt_enquire_label | default: 'WhatsApp MARCEL Team' | escape }}</a>
+    {%- else -%}
+      <product-form class="mt-product-form mt-recf-form" data-section-id="{{ section_id }}">
+        {%- form 'product', product, id: form_id, class: 'mt-buy-form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+          {%- if has_sizes -%}
+            <label class="mt-recf-size">
+              <span>{{ product.options.first | escape }}</span>
+              <select name="id">
+                {%- for v in product.variants -%}
+                  <option value="{{ v.id }}"{% if v.id == current.id %} selected{% endif %}{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }}, {{ v.price | money }}</option>
+                {%- endfor -%}
+              </select>
+            </label>
+          {%- else -%}
+            <input type="hidden" name="id" value="{{ current.id }}" disabled>
+          {%- endif -%}
+          <div class="mt-buy-row{% if buy_now %} mt-buy-row--now{% endif %}">
+            <div class="mt-qty-wrap">
+              <label class="mt-qty-label" for="{{ qty_id }}">{{ qty_label | default: 'Quantity' | escape }}</label>
+              <div class="mt-qty">
+                <button type="button" data-mt-qty="-1" aria-label="-">{%- render 'mt-icon', icon: 'minus' -%}</button>
+                <input type="number" id="{{ qty_id }}" name="quantity" value="1" min="1" max="10" inputmode="numeric">
+                <button type="button" data-mt-qty="1" aria-label="+">{%- render 'mt-icon', icon: 'plus' -%}</button>
+              </div>
+            </div>
+            <button type="submit" name="add" class="mt-btn mt-btn-primary mt-add-btn"{% unless current.available %} disabled{% endunless %}>
+              <span class="mt-btn-label">
+                {%- render 'mt-icon', icon: 'bag' -%}
+                {%- if current.available -%}{{ add | escape }}{%- else -%}{{ sold_out_label | default: 'Sold out' | escape }}{%- endif -%}
+              </span>
+              {%- render 'loading-spinner' -%}
+            </button>
+            {%- if buy_now -%}
+              <div class="mt-buy-now">{{ form | payment_button }}</div>
+            {%- endif -%}
+          </div>
+          <div class="product-form__error-message-wrapper mt-err" role="alert" hidden>
+            <span class="product-form__error-message"></span>
+          </div>
+        {%- endform -%}
+      </product-form>
+    {%- endif -%}
+
+    {%- if details_label != blank -%}
+      <a class="mt-link mt-recf-more" href="{{ url }}">{{ details_label | escape }}{%- render 'mt-icon', icon: 'arrow-right' -%}</a>
+    {%- endif -%}
+  </div>
+</article>

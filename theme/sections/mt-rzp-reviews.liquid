@@ -1,0 +1,139 @@
+{%- comment -%}
+  Customer reviews from the Razorpay Trusted Business app (client, 2026-12-17; replaces the Judge.me carousel).
+  Razorpay keeps reviews per product and has no shop-wide block, so this section shows the reviews of one chosen
+  product with the app's own widget script. The script reads the first review-widget script tag on the page, and this
+  one sits in the main content, before the app embed's own tag (which carries no product on pages like home).
+  The heading stays hidden while the widget is empty (no published reviews and review writing switched off).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign p = s.product
+  assign mount_id = 'MtRzpReviews-' | append: section.id
+-%}
+{%- if p != blank -%}
+  <section class="{% render 'mt-section-class', s: s, extra: 'mt-rzp' %}">
+    <div class="mt-wrap">
+      {%- render 'mt-sec-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text -%}
+      <div
+        id="{{ mount_id }}"
+        class="mt-rzp-mount"
+        style="--widget-primary: #077C87; --widget-star: #F2B01E; --widget-text: #0B2A45; --widget-muted: #5B6B7A; --widget-bg: #FFFFFF; --widget-radius: 14px; --widget-font: inherit;"
+      ></div>
+      <script
+        src="https://ark.razorpay.com/widgets/review-widget.js"
+        crossorigin="anonymous"
+        type="module"
+        data-shop-id="{{ shop.id }}"
+        data-product-id="{{ p.id }}"
+        data-product-title="{{ p.title | remove: '™' | escape }}"
+        data-product-image="{{ p.featured_image | image_url: width: 1200 }}"
+        data-locale="{{ request.locale.iso_code }}"
+        data-mount="#{{ mount_id }}"
+        defer
+      ></script>
+    </div>
+  </section>
+{%- elsif request.design_mode -%}
+  <section class="{% render 'mt-section-class', s: s, extra: 'mt-rzp' %}">
+    <div class="mt-wrap"><p class="mt-placeholder">Pick the product whose Razorpay reviews this section shows.</p></div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Marcel Razorpay reviews",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the Razorpay Trusted Business reviews of one product. The section stays hidden until that product has published reviews or review writing is on in the Razorpay app."
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Reviews"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What Our <em>Customers Are Saying</em>"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Section style"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "options": [
+        {
+          "value": "paper",
+          "label": "White"
+        },
+        {
+          "value": "mist",
+          "label": "Light"
+        },
+        {
+          "value": "tint",
+          "label": "Tinted"
+        },
+        {
+          "value": "navy",
+          "label": "Navy"
+        }
+      ],
+      "default": "paper"
+    },
+    {
+      "type": "checkbox",
+      "id": "sheet",
+      "label": "Rounded top edge",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "Spacing",
+      "options": [
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "tight",
+          "label": "Compact"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "normal"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Marcel Razorpay reviews"
+    }
+  ]
+}
+{% endschema %}

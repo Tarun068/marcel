@@ -273,6 +273,14 @@
         </div>
       {%- endif -%}
 
+      {%- liquid
+        # Footer logo link (client, 2026-12-17): its own setting, else the copyright (address) link, else the home page.
+        assign logo_href = s.logo_link | default: s.copyright_link | default: routes.root_url
+        assign logo_new_tab = false
+        if logo_href contains '://'
+          assign logo_new_tab = true
+        endif
+      -%}
       <div class="mt-foot-brandcol">
       <div class="mt-foot-brands">
         {%- if s.brand_mode == 'lockup' -%}
@@ -290,7 +298,7 @@
           -%}
           <a
             class="mt-foot-lockup{% if s.lockup_card %} mt-foot-lockup--card{% endif %}"
-            href="{{ routes.root_url }}"
+            href="{{ logo_href }}"{% if logo_new_tab %} target="_blank" rel="noopener"{% endif %}
             style="--mt-lockup-h: {{ lock_h }}px;"
           >
             {%- if s.lockup_image != blank -%}
@@ -331,7 +339,7 @@
         -%}
         <a
           class="mt-foot-logo{% if s.logo_white %} mt-foot-logo--white{% endif %}"
-          href="{{ routes.root_url }}"
+          href="{{ logo_href }}"{% if logo_new_tab %} target="_blank" rel="noopener"{% endif %}
           aria-label="{{ shop.name | escape }}"
           style="--mt-foot-logo-h: {{ foot_h }}px;"
         >
@@ -432,6 +440,12 @@
       "id": "lockup_alt",
       "label": "Combined logo description (alt text)",
       "info": "Empty uses the company name and the store name."
+    },
+    {
+      "type": "url",
+      "id": "logo_link",
+      "label": "Logo link",
+      "info": "Where the footer logo leads, for example the office address on Google Maps. Empty uses the Copyright link, or the home page when that is empty too."
     },
     {
       "type": "image_picker",

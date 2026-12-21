@@ -350,6 +350,16 @@ body { font-size: var(--mt-fs-body); }
   .mt *, .mt *::before, .mt *::after { animation: none !important; transition: none !important; }
 }
 
+/* ---------- Razorpay Trusted Business reviews (client, 2026-12-17; replaces Judge.me) ----------
+   The product pages use the app's Reviews widget block in the Apps section; the home page uses mt-rzp-reviews.
+   The widget renders nothing while a product has no published reviews and review writing is off, so the empty
+   area collapses (kept in the page, not display: none, so the widget can still mount and fill in later). */
+.shopify-section > .page-width:has(> .shopify-app-block #rzp-reviews-container) { max-width: var(--mt-wrap); padding-inline: var(--mt-gutter); }
+.shopify-section:has(> .page-width > .shopify-app-block #rzp-reviews-container:empty) { height: 0; margin: 0; padding: 0; overflow: hidden; }
+.shopify-section:has(.mt-rzp-mount:empty) .mt-rzp { height: 0; margin: 0; padding: 0; overflow: hidden; }
+.shopify-section > .page-width:has(> .shopify-app-block #rzp-reviews-container:not(:empty)) { padding-block: clamp(40px, 6vw, 72px); }
+.mt-rzp-mount { min-width: 0; }
+
 /* ---------- Judge.me reviews (app blocks in the Apps section) ----------
    Match the Marcel look: the same contained width and section spacing, the serif section heading and pill
    buttons in brand teal. Judge.me's own settings still control the layout inside the widget. */

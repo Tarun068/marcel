@@ -133,3 +133,18 @@ if (!customElements.get('mt-result')) {
     }
   );
 }
+
+/* Quantity stepper in the recommended kit panel (same markup and guard as mt-product.js, which this page does not load). */
+if (!window.mtQtyBound) {
+  window.mtQtyBound = true;
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('.mt-qty [data-mt-qty]');
+    if (!btn) return;
+    const input = btn.parentElement.querySelector('input');
+    const min = Number(input.min) || 1;
+    const max = Number(input.max) || 99;
+    const next = Math.min(max, Math.max(min, (Number(input.value) || min) + Number(btn.dataset.mtQty)));
+    input.value = next;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}

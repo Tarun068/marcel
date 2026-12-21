@@ -91,6 +91,10 @@
         "states_1"
       ],
       "settings": {
+        "brand_mode": "lockup",
+        "lockup_card": true,
+        "lockup_height": 72,
+        "lockup_alt": "",
         "logo_white": true,
         "logo_height": 84,
         "logo_trim_top": 10,
@@ -102,6 +106,7 @@
         "talk_heading": "Talk to the MARCEL Team",
         "whatsapp_label": "Chat on WhatsApp",
         "email_label": "Email Us",
+        "hours": "Office hours: 10 AM to 6 PM",
         "company_name": "JanSuta Pharmaceuticals",
         "address": "D-405, Sun Central Place. S.P. Ring Road\nAhmedabad – 380058, Gujarat, India",
         "gst": "GST No: 24AFGPB2002J1Z7",
@@ -112,6 +117,7 @@
         "social_instagram": "https://www.instagram.com/marceltherapy2019/",
         "social_linkedin": "https://www.linkedin.com/company/marcel-omr-therapy-official/",
         "social_threads": "https://www.threads.com/@marceltherapy2019",
+        "social_x": "",
         "social_facebook": "https://www.facebook.com/marcelomrtherapy",
         "social_youtube": "https://www.youtube.com/@marceltherapy3714",
         "disclaimer": "",
@@ -119,6 +125,7 @@
         "ai_prompt": "Summarise what MARCEL OMR Therapy (marceltherapy.com) is, who it is for, and how its OSMF Self-Check, MARCEL OSMF Consultant and OSMF Specialist support work.",
         "ai_tools": "chatgpt, perplexity, grok, google, claude",
         "copyright": "© [year] MARCEL OMR Therapy by JanSuta Pharmaceuticals. MARCEL® is a registered trademark of JanSuta Pharmaceuticals.",
+        "copyright_link": "https://share.google/ZuaAxYjqyCRxqfrxX",
         "cookie_label": "Cookie preferences",
         "payment_labels": "UPI, Cards, Net banking, Cash on delivery"
       }

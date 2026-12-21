@@ -104,6 +104,29 @@ mt-result { display: block; }
 }
 /* Recommended products: always right under the white pathway section, so the two share one gap. */
 .mt-result-recs { padding-top: 0; }
+/* Featured kit (client, 2026-12-17): the matching kit as one large panel, picture on the left and the buy box on
+   the right; stacked on phones with the picture first. */
+.mt-recf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 56px); align-items: center; padding: clamp(14px, 2.4vw, 32px); border: 1px solid var(--mt-line); border-radius: var(--mt-r-xl); background: var(--mt-paper); box-shadow: 0 18px 48px -40px rgba(12, 42, 61, .42); }
+.mt-recf-media { position: relative; display: block; aspect-ratio: 1; border-radius: var(--mt-r-lg); background: linear-gradient(160deg, #F4F8FA, var(--mt-mist)); overflow: hidden; }
+.mt-recf-media .mt-pack { position: absolute; inset: 0; display: block; }
+.mt-recf-media .mt-pack img { width: 100%; height: 100%; object-fit: contain; }
+.mt-recf-info { display: grid; gap: 14px; justify-items: start; min-width: 0; }
+.mt-recf-tag { display: inline-flex; padding: 7px 12px; border-radius: 99px; background: color-mix(in srgb, var(--pc) 12%, #fff); color: var(--pc); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.mt .mt-recf-title { font-size: clamp(24px, 2.4vw, 30px); line-height: 1.2; letter-spacing: -.01em; }
+.mt-recf-title a:hover { color: var(--mt-teal); }
+.mt-recf-meta { color: var(--mt-ink-2); }
+.mt-recf-price b { font-size: 26px; }
+.mt-recf-price s { font-size: 16px; }
+.mt-recf-points { margin: 2px 0 4px; }
+.mt-recf-form { width: 100%; }
+.mt-recf-size { display: grid; gap: 6px; font-size: 14.5px; font-weight: 700; }
+.mt-recf-size select { min-height: 48px; padding: 0 14px; border: 1.5px solid var(--mt-line-2); border-radius: 12px; background: var(--mt-paper); font: inherit; font-weight: 600; color: var(--mt-ink); }
+.mt-recf-more { margin-top: 2px; }
+@media (max-width: 760px) {
+  .mt-recf { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 12px 12px 20px; }
+  .mt-recf-info { padding-inline: 6px; }
+  .mt-recf-media { aspect-ratio: 4 / 3; }
+}
 /* Four cards in a row keep the price and Add to cart on one line, like three cards and You May Also Like. */
 .mt-result .mt-result-recs .mt-pgrid .mt-pcard--compact .mt-pfoot { display: flex; }
 

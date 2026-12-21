@@ -25,10 +25,17 @@
   if section.settings.rec_card_style == 'detailed'
     assign rec_compact = false
   endif
+  # "Featured" (default since 2026-12-17): only the first product of a result, as a large panel with its picture,
+  # quantity, Add to cart and Buy it now (Foundation Kit for Stage 1 or 2, Advance Kit for Stage 3 or 4).
+  assign rec_feature = false
+  if section.settings.rec_card_style == 'feature'
+    assign rec_feature = true
+  endif
   assign rec_sizes = '(min-width: 1440px) 450px, (min-width: 961px) 31vw, (min-width: 761px) 46vw, 82vw'
 -%}
 {%- if has_recs or request.design_mode -%}
   {{ 'mt-products.css' | asset_url | stylesheet_tag }}
+  {%- if rec_feature -%}{{ 'mt-product.css' | asset_url | stylesheet_tag }}{%- endif -%}
 {%- endif -%}
 
 <mt-result
@@ -210,6 +217,23 @@
         <section class="mt mt-section mt-section--tight mt-bg-paper mt-result-recs">
           <div class="mt-wrap">
             {%- render 'mt-sec-head', eyebrow: section.settings.rec_eyebrow, heading: section.settings.rec_heading, text: rec_text -%}
+            {%- if rec_feature -%}
+              {%- for item in recs -%}
+                {%- if item.tags contains 'mt-hidden' -%}{%- continue -%}{%- endif -%}
+                {%- assign rec_fid = 'MtRecForm-' | append: rec_sid | append: '-' | append: item.id -%}
+                {%- render 'mt-rec-feature',
+                  product: item,
+                  form_id: rec_fid,
+                  section_id: section.id,
+                  add_label: section.settings.rec_add_label,
+                  sold_out_label: section.settings.rec_sold_out_label,
+                  qty_label: section.settings.rec_qty_label,
+                  details_label: section.settings.rec_details_label,
+                  buy_now: section.settings.rec_buy_now
+                -%}
+                {%- break -%}
+              {%- endfor -%}
+            {%- else -%}
             <div class="mt-pgrid mt-swipe">
               {%- for item in recs -%}
                 {%- if item.tags contains 'mt-hidden' -%}{%- continue -%}{%- endif -%}
@@ -225,6 +249,7 @@
                 -%}
               {%- endfor -%}
             </div>
+            {%- endif -%}
           </div>
         </section>
       {%- elsif request.design_mode and block.settings.key != 'stage5' and block.settings.key != 'investigate' -%}
@@ -492,7 +517,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Pick the products in each Result block. They show as product cards with Add to cart, under the pathway."
+      "content": "Pick the products in each Result block. Featured shows the first one as a large panel with Add to cart and Buy it now; the card styles show them all."
     },
     {
       "type": "text",
@@ -504,20 +529,24 @@
       "type": "inline_richtext",
       "id": "rec_heading",
       "label": "Heading",
-      "default": "Recommended Products"
+      "default": "Recommended for You"
     },
     {
       "type": "textarea",
       "id": "rec_text",
       "label": "Text",
       "info": "A Result block can have its own text.",
-      "default": "These products are part of the pathway that matches your answers. A qualified healthcare professional should confirm your stage before you start."
+      "default": "This kit matches the care pathway for your answers. A qualified healthcare professional should confirm your stage before you start."
     },
     {
       "type": "select",
       "id": "rec_card_style",
       "label": "Card style",
       "options": [
+        {
+          "value": "feature",
+          "label": "Featured, first product only, with Buy it now"
+        },
         {
           "value": "compact",
           "label": "Compact, as in You May Also Like"
@@ -527,7 +556,20 @@
           "label": "Detailed, as on the shop page"
         }
       ],
-      "default": "compact"
+      "default": "feature"
+    },
+    {
+      "type": "checkbox",
+      "id": "rec_buy_now",
+      "label": "Show Buy it now",
+      "info": "Featured style only.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "rec_qty_label",
+      "label": "Quantity label",
+      "default": "Quantity"
     },
     {
       "type": "text",
@@ -539,8 +581,8 @@
       "type": "text",
       "id": "rec_details_label",
       "label": "Product details link",
-      "info": "Detailed cards only.",
-      "default": "View product details"
+      "info": "Featured and detailed styles.",
+      "default": "View full product details"
     },
     {
       "type": "text",
